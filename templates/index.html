@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="tabs">
+  <a href="/?filter=all" class="{{ 'active' if filter == 'all' else '' }}">All</a>
+  <a href="/?filter=pending" class="{{ 'active' if filter == 'pending' else '' }}">Pending</a>
+  <a href="/?filter=published" class="{{ 'active' if filter == 'published' else '' }}">Published</a>
+  <button id="sync-btn" onclick="syncNotes()">Sync Vault</button>
+</div>
+
+<div class="note-list">
+  {% if notes %}
+    {% for note in notes %}
+    <div class="note-card">
+      <div style="flex:1">
+        <div class="note-title">{{ note.title }}</div>
+        <div class="note-path">{{ note.file_path }}</div>
+        {% if note.published_at %}
+        <div class="published-at">Published {{ note.published_at.strftime('%Y-%m-%d %H:%M') }}</div>
+        {% endif %}
+      </div>
+      <span class="badge {{ note.status.value }}">
+        {{ 'Published' if note.status.value == 'published' else 'Pending' }}
+      </span>
+      <div class="actions">
+        {% if note.status.value == 'pending' %}
+        <a href="/preview/{{ note.id }}" class="btn btn-secondary">Preview</a>
+        <form method="post" action="/publish/{{ note.id }}" data-confirm="Publish &quot;{{ note.title }}&quot; to Threads?">
+          <button type="submit" class="btn btn-primary">Publish</button>
+        </form>
+        {% else %}
+        <a href="/preview/{{ note.id }}" class="btn btn-secondary">Preview</a>
+        <button class="btn btn-secondary" onclick="syncNote('{{ note.id }}', this)">Sync</button>
+        <form method="post" action="/unpublish/{{ note.id }}" data-confirm="Unpublish &quot;{{ note.title }}&quot;? This will delete the post on Threads.">
+          <button type="submit" class="btn btn-danger">Unpublish</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">No notes found</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
+  <a href="/" class="btn btn-secondary">← Back</a>
+  <h2 style="font-size: 18px;">{{ note.title }}</h2>
+</div>
+
+<p style="color: #666; font-size: 14px; margin-bottom: 20px;">
+  {{ chunks | length }} thread{{ 's' if chunks | length != 1 else '' }}
+</p>
+
+<div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px;">
+  {% for chunk in chunks %}
+  <div style="background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 16px 20px;">
+    <div style="font-size: 11px; color: #aaa; margin-bottom: 8px;">
+      {{ loop.index }} / {{ chunks | length }}  ·  {{ chunk | length }} chars
+    </div>
+    <pre style="white-space: pre-wrap; font-family: inherit; font-size: 14px; line-height: 1.6;">{{ chunk }}</pre>
+  </div>
+  {% endfor %}
+</div>
+
+{% if note.status.value == 'published' %}
+<p style="color: #0f5132; background: #d1e7dd; border-radius: 8px; padding: 10px 16px; font-size: 14px; display: inline-block;">
+  Published {{ note.published_at.strftime('%Y-%m-%d %H:%M') }}
+</p>
+{% else %}
+<form method="post" action="/publish/{{ note.id }}" data-confirm="Publish to Threads?">
+  <button type="submit" class="btn btn-primary">Confirm Publish</button>
+</form>
+{% endif %}
+{% endblock %}
